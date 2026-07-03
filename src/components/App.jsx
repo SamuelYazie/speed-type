@@ -2,7 +2,6 @@ import React from "react";
 import { useEffect, useState, useRef } from "react";
 import ScoreTable from "./ScoreTable.jsx";
 import DifficultyBtns from "./DifficultyBtns.jsx";
-import { TypeFlare } from 'react-typeflare';
 
 function App() {
   const countdownSound = useRef(
@@ -37,39 +36,61 @@ function App() {
   const [word, setWord] = useState('');
   const [input, setInput] = useState('');
   const [score, setScore] = useState(0);
+  const [mode, setMode] = useState('timed');
   const [timer, setTimer] = useState(30);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [animateScore, setAnimateScore] = useState(false);
   const [totalWords, setTotalWords] = useState(0);
-  const [allWords, setAllWords] = useState([]);
+
+
+
   const [shuffledWords, setShuffledWords] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const loadingStartTime = useRef(Date.now()); 
+  const loadingStartTime = useRef(0);
+
+  useEffect(() => {
+    loadingStartTime.current = Date.now();
+  }, []);
+
   const scoreRef = useRef(0);
 
   useEffect(() => {
     if(!gameVisible || gameOver) return;
 
+
+    // Timed mode: count down.
+    if (mode === 'timed') {
+      const interval = setInterval(() => {
+        setTimer(prev => {
+          if(prev <= 1){
+            clearInterval(interval);
+            endGame();
+            return 0;
+          }
+          if (prev === 11) {
+            tickingClock.current.play();
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      
+      return () => clearInterval(interval);
+    }
+
+    // Untimed mode: count up elapsed seconds.
     const interval = setInterval(() => {
-      setTimer(prev => {
-        if(prev <= 1){
-          clearInterval(interval);
-          endGame();
-          return 0;
-        }
-        if (prev === 11) {
-          tickingClock.current.play();
-        }
-        return prev - 1;
-      });
+      setElapsedSeconds(prev => prev + 1);
     }, 1000);
-    
+
     return () => clearInterval(interval);
-  }, [gameVisible, gameOver]);
+  }, [gameVisible, gameOver, mode]);
+
+
 
   useEffect(() => {
     const img = new Image();
-    img.src = "/assets/img/joshua-kettle-mHm1ASYNC0I-unsplash.jpg"; 
+    img.src = "/assets/img/cool_gaming_background_4k_by_skullbreaker000_dehn7hz-fullview.jpg";
     img.onload = () => {
       const elapsed = Date.now() - loadingStartTime.current;
       const remaining = 3000 - elapsed;
@@ -98,8 +119,8 @@ function App() {
     
     const data = await response.json();
     const words = data.map(word => word.word);
-    console.log("Fetched words:", words);
-    setAllWords(words);
+
+
     setTotalWords(words.length);
     const shuffled = shuffleArray(words);
     setShuffledWords(shuffled);
@@ -112,22 +133,23 @@ function App() {
     setDiffBtnVisible(true);
   }
 
-  function saveScore(score) {
+  function saveScore(score, mode, elapsedSeconds = null) {
     const gameData = {
       hits: score,
       percentage: totalWords > 0 ? ((score / totalWords) * 100).toFixed(2) : 0,
+      mode: mode, 
+      timeTaken: elapsedSeconds  
     };
 
-    const updatedScores = [...scoresArray, gameData]
-      .sort((a, b) => b.hits - a.hits)
-      .slice(0, 10);
-
-    setScoresArray(updatedScores);
+    const updatedScores = [...scoresArray, gameData];
+    
     localStorage.setItem("scores", JSON.stringify(updatedScores));
+    setScoresArray(updatedScores);
   }
 
-  async function startGame(gameLevel) {
+  async function startGame(gameLevel, selectedMode = 'timed') {
     mouseClick.current.play();
+    setMode(selectedMode);
     setDiffBtnVisible(false);
     
     const words = await fetchWords(gameLevel);
@@ -157,8 +179,13 @@ function App() {
         setShuffledWords(wordsLeft);
         
         scoreRef.current = 0;
-        setScore(0);        
-        setTimer(30);
+        setScore(0);
+        if (selectedMode === 'timed') {
+          setTimer(30);
+        } else {
+          setTimer(0);
+          setElapsedSeconds(0);
+        }
         setGameOver(false);
         setGameVisible(true);
         setStarted(true);
@@ -166,7 +193,25 @@ function App() {
     }, 1000);
   }
 
+
+  function endGame() {
+    gameSound.current.pause();
+    tickingClock.current.pause();
+    setGameOver(true);
+    
+    if (mode === 'untimed') {
+      saveScore(scoreRef.current, mode, elapsedSeconds);
+    } else {
+      saveScore(scoreRef.current, mode, null); 
+    }
+  }
+
   function nextWord() {
+    if (mode === 'untimed' && scoreRef.current >= 100) {
+      endGame();
+      return;
+    }
+
     if (shuffledWords.length === 0) {
       endGame();
       return;
@@ -180,26 +225,21 @@ function App() {
     setShuffledWords(wordsLeft);
   }
 
-  function endGame() {
-    gameSound.current.pause();
-    tickingClock.current.pause();
-    setGameOver(true);
-    saveScore(scoreRef.current);
-  }
-
   function resetGame() {
     scoreRef.current = 0;
     setScore(0);
     setTimer(30);
+    setElapsedSeconds(0);
     setInput('');
     setWord('');
     setGameOver(false);
     setGameVisible(false);
     setStarted(false);
     setBtnVisible(true);
+    setDiffBtnVisible(false);
     setCountDown('');
     setShuffledWords([]);
-    setAllWords([]);
+    setMode('timed');
   }
 
   function handleInput(e) {
@@ -242,15 +282,19 @@ function App() {
             </button>
           )}
           {diffBtnVisible && (
-            <DifficultyBtns startGame={startGame}/>
+            <DifficultyBtns
+              startGame={startGame}
+              mode={mode}
+              setMode={setMode}
+            />
           )}
         </div>
       )}
 
       {gameVisible && (
         <div className="everything">
-          <p className={`timer ${timer <= 10 ? 'flash' : ''}`}>
-            Time: {timer}s
+          <p className={`timer ${mode === 'timed' && timer <= 10 ? 'flash' : ''}`}>
+            {mode === 'timed' ? `Time: ${timer}s` : `Time: ${elapsedSeconds}s`}
           </p>
           <div className="game-container">
             <h1 className="your-text-class">
@@ -294,7 +338,7 @@ function App() {
               </>
             ) : (
               <>
-                <ScoreTable scoresArray={scoresArray} />
+                <ScoreTable scoresArray={scoresArray} mode={mode} />
                 <p className="game-over">
                   Game Over!
                 </p>
