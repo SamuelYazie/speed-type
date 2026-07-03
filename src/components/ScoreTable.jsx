@@ -1,21 +1,21 @@
 import React from 'react';
 
-function ScoreTable({ scoresArray }) {
+export default function ScoreTable({ scoresArray, mode }) {
+  const modeScores = scoresArray.filter(score => score.mode === mode);
+  
   return (
     <div className="scoreTable">
       <h2>HIGH SCORES</h2>
       <ul className="scoreboard">
-        {scoresArray?.length > 0 ? (
-          scoresArray.map((score, index) => (
-            <li key={index}>{`#${index + 1}: ${score.hits} words ${score.percentage}%`}</li>
-          ))
-        ) : (
-          <p>No games have been played.</p>
-        )}
+        {modeScores.map((score, index) => (
+          <li key={index}>
+            {mode === 'untimed' 
+              ? `#${index + 1}: ${score.timeTaken}s`
+              : `#${index + 1}: ${score.hits} words ${score.percentage}%` 
+            }
+          </li>
+        ))}
       </ul>
     </div>
   );
 }
-
-export default ScoreTable;
-

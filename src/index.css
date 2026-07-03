@@ -17,7 +17,7 @@ body {
   width: 100%;
   display: grid;
   place-items: center;
-  background: url(../public/assets/img/joshua-kettle-mHm1ASYNC0I-unsplash.jpg) center;
+  background: url(/assets/img/blue-purple-abstract-gaming-background-generative-ai_913967-6079.avif) center;
   background-size: 100% 150%;
 }
 
@@ -63,6 +63,49 @@ body::before {
     blink-cursor 0.8s step-end infinite,
     changeColor 2s infinite;
     width: 0;
+}
+
+.modeOption {
+    text-align: center;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    padding: 20px;
+}
+
+.activeMode {
+    background-color: #00ff00 !important;
+    color: #000 !important;
+}
+
+.modeOption button {
+    font-family: "Press Start 2P", sans-serif;
+    padding: 20px;
+    border-radius: 5px;
+    color: #fff;
+    font-size: 36px;
+    font-weight: 600;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.modeOption button:hover {
+    background-color: #00ff00;
+    color: #000;
+    transform: scale(1.02);
+}
+
+.modePicker {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
 }
 
 @keyframes typing {
@@ -261,6 +304,7 @@ h1 {
   gap: 10px;
   flex-wrap: wrap;
   justify-content: center;
+  margin-bottom: 30px;
 }
 
 .difficultyCard {
@@ -407,7 +451,7 @@ h1 {
 }
 
 .countDown {
-    font-size: 150px; 
+    font-size: 400px; 
     font-weight: bold;
     animation: changeColor 2s infinite;
     color: #fff;
