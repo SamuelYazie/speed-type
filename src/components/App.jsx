@@ -42,24 +42,18 @@ function App() {
   const [gameOver, setGameOver] = useState(false);
   const [animateScore, setAnimateScore] = useState(false);
   const [totalWords, setTotalWords] = useState(0);
-
-
-
   const [shuffledWords, setShuffledWords] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const loadingStartTime = useRef(0);
+  const scoreRef = useRef(0);
 
   useEffect(() => {
     loadingStartTime.current = Date.now();
   }, []);
 
-  const scoreRef = useRef(0);
-
   useEffect(() => {
     if(!gameVisible || gameOver) return;
 
-
-    // Timed mode: count down.
     if (mode === 'timed') {
       const interval = setInterval(() => {
         setTimer(prev => {
@@ -78,7 +72,6 @@ function App() {
       return () => clearInterval(interval);
     }
 
-    // Untimed mode: count up elapsed seconds.
     const interval = setInterval(() => {
       setElapsedSeconds(prev => prev + 1);
     }, 1000);
@@ -199,7 +192,7 @@ function App() {
     tickingClock.current.pause();
     setGameOver(true);
     
-    if (mode === 'untimed') {
+    if (mode === 'stopWatch') {
       saveScore(scoreRef.current, mode, elapsedSeconds);
     } else {
       saveScore(scoreRef.current, mode, null); 
@@ -207,7 +200,7 @@ function App() {
   }
 
   function nextWord() {
-    if (mode === 'untimed' && scoreRef.current >= 100) {
+    if (mode === 'stopWatch' && scoreRef.current >= 100) {
       endGame();
       return;
     }

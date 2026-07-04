@@ -9,17 +9,17 @@ export default function DifficultyBtns({ startGame, mode, setMode }) {
             className={mode === 'timed' ? 'activeMode' : ''}
             onClick={() => setMode('timed')}
           >
-            Timed
+            Timer
           </button>
           <p className="modeDescription">You have a countdown limit of 30s.</p>
         </div>
 
         <div className="modeOption">
           <button
-            className={mode === 'untimed' ? 'activeMode' : ''}
-            onClick={() => setMode('untimed')}
+            className={mode === 'stopWatch' ? 'activeMode' : ''}
+            onClick={() => setMode('stopWatch')}
           >
-            Untimed
+            stop Watch
           </button>
           <p className="modeDescription">Your timer shows how long it takes to type 100 words.</p>
         </div>
